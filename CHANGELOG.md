@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - CI: re-pin org third-party allowlist to 2614224
+- **The chip follows the theme.** The badge's pill and the mark's square read `--fancy-pixel-bg` / `--fancy-pixel-fg`, which fall back to the kit's `--fancy-surface-dark` / `--fancy-text-dark` and then to the exact colours they painted, so nothing looks different until a host sets one (pixel-identical in a headless before/after). Custom properties cross the Shadow DOM, so they work from the host page's `:root`. The Fancy glyph, the beacon and the "Fancy" wordmark stay the brand's colours (now in `src/brand.colors.ts`), so no host setting can recolour the mark away. Nothing to do on upgrade.
 
 ## [0.5.0] — 2026-11-18
 

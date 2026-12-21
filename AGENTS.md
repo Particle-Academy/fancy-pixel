@@ -49,6 +49,12 @@ then `install-instructions` / `get-component`.
 - **Handles and events:** `data-fancy-pixel`, `data-fancy-pixel-style`,
   `data-fancy-badge` (the showcase scanner's marker), and a
   `fancy-pixel:shown` event on `document` at first confirmed visibility.
+- **Theming:** the chip (the badge's pill, the mark's square) reads
+  `--fancy-pixel-bg` and `--fancy-pixel-fg`, falling back to the kit's
+  `--fancy-surface-dark` and `--fancy-text-dark`, then to its own dark chip. Set
+  them on `:root` or any ancestor: custom properties cross the Shadow DOM. The
+  Fancy glyph, the beacon and the "Fancy" wordmark are the brand and do not
+  change.
 
 ## Traps
 

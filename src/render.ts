@@ -1,4 +1,16 @@
 import type { PixelMode, PixelStyle } from "./types.js";
+import { BRAND_CYAN, BRAND_PARTICLE, BRAND_VIOLET, BRAND_VIOLET_LIGHT } from "./brand.colors.js";
+
+/**
+ * The chip follows the host's theme. Custom properties are the one thing that
+ * crosses the Shadow DOM (`all: initial` does not reset them), so a host sets
+ * `--fancy-pixel-bg` / `--fancy-pixel-fg` for the badge alone, or the kit's own
+ * `--fancy-surface-dark` / `--fancy-text-dark` (the chip is a dark surface), and
+ * a host that sets neither sees the colours the chip always painted. The brand
+ * mark on it stays literal (brand.colors.ts).
+ */
+const CHIP_BG = "var(--fancy-pixel-bg, var(--fancy-surface-dark, rgba(17,17,27,0.92)))";
+const CHIP_FG = "var(--fancy-pixel-fg, var(--fancy-text-dark, #f5f5fa))";
 
 /**
  * The Fancy logo glyph as an inline SVG string. A rounded-square mark with
@@ -7,12 +19,12 @@ import type { PixelMode, PixelStyle } from "./types.js";
 function logoGlyph(size: number): string {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" style="display:block;flex:0 0 auto;">
   <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#fp-grad)"/>
-  <circle cx="9" cy="9" r="3" fill="#fff"/>
-  <circle cx="16.5" cy="15" r="1.6" fill="#fff" opacity="0.85"/>
+  <circle cx="9" cy="9" r="3" fill="${BRAND_PARTICLE}"/>
+  <circle cx="16.5" cy="15" r="1.6" fill="${BRAND_PARTICLE}" opacity="0.85"/>
   <defs>
     <linearGradient id="fp-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#7c5cff"/>
-      <stop offset="1" stop-color="#22d3ee"/>
+      <stop stop-color="${BRAND_VIOLET}"/>
+      <stop offset="1" stop-color="${BRAND_CYAN}"/>
     </linearGradient>
   </defs>
 </svg>`;
@@ -93,7 +105,7 @@ function innerFor(style: PixelStyle, href: string): string {
         pointer-events:auto;
         display:inline-flex; align-items:center; justify-content:center;
         padding:6px; border-radius:10px;
-        background:rgba(17,17,27,0.92);
+        background:${CHIP_BG};
         box-shadow:0 2px 10px rgba(0,0,0,0.25);
       }
     </style>
@@ -114,12 +126,12 @@ function innerFor(style: PixelStyle, href: string): string {
       .fp-dot {
         position:absolute; inset:3px;
         border-radius:50%;
-        background:linear-gradient(135deg,#7c5cff,#22d3ee);
+        background:linear-gradient(135deg,${BRAND_VIOLET},${BRAND_CYAN});
       }
       .fp-pulse-ring {
         position:absolute; inset:0;
         border-radius:50%;
-        background:radial-gradient(circle,#22d3ee 0%,rgba(34,211,238,0) 70%);
+        background:radial-gradient(circle,${BRAND_CYAN} 0%,rgba(34,211,238,0) 70%);
         animation:fp-pulse 1.8s ease-in-out infinite;
       }
     </style>
@@ -139,8 +151,8 @@ function innerFor(style: PixelStyle, href: string): string {
       pointer-events:auto;
       display:inline-flex; align-items:center; gap:8px;
       padding:7px 11px; border-radius:999px;
-      background:rgba(17,17,27,0.92);
-      color:#f5f5fa;
+      background:${CHIP_BG};
+      color:${CHIP_FG};
       font-size:12px; font-weight:600; letter-spacing:0.01em;
       box-shadow:0 2px 12px rgba(0,0,0,0.28);
       border:1px solid rgba(124,92,255,0.35);
@@ -149,7 +161,7 @@ function innerFor(style: PixelStyle, href: string): string {
     .fp-badge:hover { transform:translateY(-1px); }
     .fp-by { opacity:0.7; font-weight:500; }
     .fp-name {
-      background:linear-gradient(135deg,#a78bfa,#22d3ee);
+      background:linear-gradient(135deg,${BRAND_VIOLET_LIGHT},${BRAND_CYAN});
       -webkit-background-clip:text; background-clip:text;
       -webkit-text-fill-color:transparent; color:transparent;
       font-weight:700;
