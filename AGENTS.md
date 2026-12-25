@@ -71,8 +71,10 @@ then `install-instructions` / `get-component`.
 - **Exclude sensitive pages.** `excludePaths: ["/reset-password/*"]` keeps the
   badge but sends no pixel/collector requests, checked at every send after SPA
   navigation. Script forms are `data-redact-paths="false"` and
-  `data-exclude-paths="/a/*, /b/*"`. Without `*`, an exclusion is exact and
-  case-sensitive. Exclusions still apply when redaction is disabled.
+  `data-exclude-paths="/a/*, /b/*"`. Matching ignores case/trailing slashes and
+  checks raw/decoded paths and patterns. `/a/*` also includes `/a`; without `*`
+  the whole path must match. Exclusions still apply with redaction disabled or
+  customized. Referrers from excluded pages retain only their origin, for any host.
 - Random codes made only of lower-case letters, or shorter than 12 characters,
   look like ordinary names unless a telling word comes before them. Use
   `excludePaths` for such addresses. Recommend `Referrer-Policy: no-referrer` on

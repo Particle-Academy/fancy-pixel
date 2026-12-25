@@ -183,7 +183,7 @@ v2 fields. `destroy()` stops the collector (flushing any buffered events).
 | `track` | — | Per-signal override: `{ pageview, dwell, click, scroll, pointer, agent }`. |
 | `route` | — | `() => ({ name, pattern })` for the current location. |
 | `redactPaths` | `data-redact-paths="false"` | Defaults to `true`. A function replaces the path rule; `false` disables redaction. Applies to the beacon and bundled collector. |
-| `excludePaths` | `data-exclude-paths="/a/*, /b/*"` | Paths on which the badge remains visible but the pixel and collector send no requests. `*` matches the rest of the address; without it the path is exact. |
+| `excludePaths` | `data-exclude-paths="/a/*, /b/*"` | Paths on which the badge remains visible but no requests are sent. Matching ignores case/trailing slashes and checks raw/decoded forms. `*` matches the rest; `/a/*` includes `/a`. |
 | `labels` | `data-labels` | `"none"` records no accessible names. |
 
 - **Opt out** with `collect: false` (programmatic) or `data-collect="false"`
@@ -204,9 +204,12 @@ never falls back to the original address.
 
 Random codes made only of lower-case letters, or shorter than 12 characters,
 look like ordinary names unless a telling word comes before them. Use
-`excludePaths` for such addresses. Exclusions are case-sensitive and checked at
+`excludePaths` for such addresses. Exclusions are checked at
 every send after SPA navigation, including visibility pings and buffered retries.
-They remain effective with `redactPaths: false`. Use
+They remain effective with `redactPaths: false`. Raw and decoded paths/patterns
+are checked without regard to case or trailing slashes; `/a/*` covers `/a` too.
+On later allowed pages, an excluded referrer keeps only its origin, for any host
+and with any redaction option. Use
 `Referrer-Policy: no-referrer` on sensitive pages, because browser Referer headers
 on script loads, links and beacons are separate from the JSON body. The rule
 does not inspect arbitrary titles or custom metadata.

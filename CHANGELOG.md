@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   send no raw fallback. Remove the optional agent-bus import from the standalone
   browser file while retaining the npm integration. Add a published-file integrity
   tag generator and document path-policy limits and page referrer policy.
+  Retain only excluded referrer origins on later allowed pages. Exclusions check
+  raw/decoded forms, ignore case/trailing slashes and cover wildcard roots.
 
 ## [0.6.0] - 2026-12-22
 

@@ -23,7 +23,7 @@ define("IntersectionObserver", class { constructor(fn) { this.fn = fn; observers
 define("Blob", class { constructor(parts) { this.parts = parts; } });
 define("navigator", { sendBeacon(url, blob) { beacons.push({ url, body: JSON.parse(blob.parts.join("")) }); return true; } });
 define("fetch", undefined);
-const { mountPixel, autoInit, __setCollectorFactory, sendPixelBeacon } = await import("../dist/index.js");
+const { mountPixel, autoInit, __setCollectorFactory, sendPixelBeacon, createPixelCollector } = await import("../dist/index.js");
 function reset(path = "/reset-password/made-up-code") {
   beacons.length = 0; collectors.length = 0; observers.length = 0; body.children.length = 0;
   location.pathname = path; document.currentScript = null; delete globalThis.__fancyPixel;
@@ -85,6 +85,34 @@ test("the direct beacon API applies the same default privacy policy", () => {
   reset();
   sendPixelBeacon("https://collector.example.com", { siteKey: "example", style: "badge", mode: "floating", visible: false, path: location.pathname, ts: 0 });
   assert.equal(beacons[0].body.path, "/reset-password/:token");
+});
+
+test("encoded ASCII exclusion paths suppress the beacon", () => {
+  reset("/%70rivate%2Fopaque-code");
+  const h = mountPixel({ endpoint: "https://collector.example.com", excludePaths: ["/private/*"] });
+  try { assert.equal(beacons.length, 0); }
+  finally { h.destroy(); }
+});
+
+test("bundled collector retains only an excluded referrer's origin on an allowed page", () => {
+  reset("/ordinary");
+  document.referrer = "https://example.com/private/opaque-code";
+  __setCollectorFactory(null);
+  const c = createPixelCollector({ siteKey: "example", endpoint: "https://collector.example.com", consent: true,
+    track: { agent: false }, excludePaths: ["/private/*"] });
+  try {
+    c.start(); c.flush();
+    assert.ok(beacons.length > 0);
+    assert.equal(beacons[0].body.context?.referrer, "https://example.com/");
+    assert.ok(!JSON.stringify(beacons).includes("opaque-code"));
+  } finally { c.stop(); document.referrer = ""; }
+});
+
+test("exclusion matching ignores case and trailing slash and covers wildcard roots", () => {
+  reset("/PRIVATE/");
+  const h = mountPixel({ endpoint: "https://collector.example.com", excludePaths: ["/private/*"] });
+  try { assert.equal(beacons.length, 0); }
+  finally { h.destroy(); }
 });
 
 test("built global has no dynamic import; npm bundle retains its optional agent bus", () => {
