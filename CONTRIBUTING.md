@@ -19,6 +19,13 @@ npm run lint    # tsc --noEmit
 - `pretest` runs the build, so the tests in `tests/*.test.mjs` exercise the real
   bundle.
 
+## Install tags in the docs
+
+README and AGENTS show a tag with this release's version and file hash. When you
+cut a release: set the version, move the changelog entries out of
+`[Unreleased]`, then run `npm run build && node scripts/pin-docs.mjs`. With an
+empty `[Unreleased]`, `tests/docs-tag.test.mjs` fails if the hash is stale.
+
 ## Demo
 
 `demo/index.html` mounts all styles/modes and intercepts `sendBeacon`/`fetch`

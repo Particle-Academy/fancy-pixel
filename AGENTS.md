@@ -14,8 +14,8 @@ Or, with no build step, one script tag that loads and auto-mounts:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
-  integrity="sha384-PUBLISHED_FILE_HASH"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@0.7.0/dist/fancy-pixel.global.min.js"
+  integrity="sha384-c+AnpcKY7MD12IFjPixecL0+zO7HE8+YgBZwMff76m4VlO8FSXWk/ixsY5oTpzYZ"
   crossorigin="anonymous"
   data-style="badge"
   data-mode="floating"
@@ -60,10 +60,9 @@ then `install-instructions` / `get-component`.
 
 ## Traps
 
-- **Use a pinned embed.** The tag above has release-time slots. After publishing,
-  run `node scripts/script-tag.mjs X.Y.Z` from the repository with the exact
-  published version; use the printed tag, which hashes published bytes. Do not
-  substitute a local-build hash or use a floating CDN URL.
+- **Use a pinned embed.** Copy the tag above whole: the version, `integrity` and
+  `crossorigin` belong together, and a browser refuses the file if they do not
+  match. Never drop the version from the address.
 - **Address redaction defaults on.** `redactPaths: true` covers the pixel ping,
   every collector event path, route patterns and referrer addresses. A function
   replaces the path rule; `false` disables it. A throwing rule sends no raw

@@ -14,16 +14,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+**Upgrade if your site has pages with a secret in the address** (password reset,
+invitation, email verification). Script-tag users: replace the tag with the one in
+the README. npm users: update the package. No option needs changing.
+
 ### Security
 
-- Redact addresses in liveness pings and the bundled collector by default.
-  Forward replacement/opt-out and exclusion options, including script-tag
-  attributes. Excluded pages keep the badge and send no requests; policy errors
-  send no raw fallback. Remove the optional agent-bus import from the standalone
-  browser file while retaining the npm integration. Add a published-file integrity
-  tag generator and document path-policy limits and page referrer policy.
-  Retain only excluded referrer origins on later allowed pages. Exclusions check
-  raw/decoded forms, ignore case/trailing slashes and cover wildcard roots.
+- **Page addresses are cleaned before they leave the browser.** Earlier versions
+  sent the page's full path with every badge ping, before any consent, and with
+  every collected event. A part of the path that looks like a secret is now sent
+  as `:token`: `/reset-password/<code>` becomes `/reset-password/:token`.
+  Referrers lose their query, fragment and credentials.
+  **What to do:** upgrade. Then treat any still-valid link whose address was
+  collected as exposed, and expire it. The server package
+  `particle-academy/fancy-heuristics` 0.9.0 cleans addresses from older pixels as
+  they arrive, and its `heuristics:redact-paths` command cleans stored ones.
+- Codes made only of lower-case letters, or shorter than 12 characters, look like
+  ordinary names and can be missed unless a telling word comes before them. List
+  such pages in `excludePaths`.
+
+### Added
+
+- `excludePaths` / `data-exclude-paths="/a/*, /b/*"`: pages where the badge stays
+  and nothing is sent.
+- `redactPaths` / `data-redact-paths="false"`: replace the rule with your own
+  function, or turn it off.
+- Every install tag in the docs names one release and its `integrity` hash, and
+  `scripts/script-tag.mjs` prints the tag for any published release.
+
+### Changed
+
+- **Paths in your reports change** where a part looked like a secret: separate
+  rows for each code become one `:token` row. Ordinary paths are unchanged.
+  Nothing to do, unless you match on the exact address.
+- The browser file no longer contains the optional agent-bus import, which could
+  never resolve on a plain page. The npm build keeps it.
+- Needs `@particle-academy/fancy-heuristics-js` 0.5.0 or newer, which is bundled.
+  Nothing to do.
 
 ## [0.6.0] - 2026-12-22
 

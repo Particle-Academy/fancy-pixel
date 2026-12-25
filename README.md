@@ -61,8 +61,8 @@ the verification beacon, and starts streaming interaction analytics:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
-  integrity="sha384-PUBLISHED_FILE_HASH"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@0.7.0/dist/fancy-pixel.global.min.js"
+  integrity="sha384-c+AnpcKY7MD12IFjPixecL0+zO7HE8+YgBZwMff76m4VlO8FSXWk/ixsY5oTpzYZ"
   crossorigin="anonymous"
   data-style="badge"
   data-mode="floating"
@@ -87,8 +87,8 @@ the liveness beacon but **not** stream interaction analytics:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
-  integrity="sha384-PUBLISHED_FILE_HASH"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@0.7.0/dist/fancy-pixel.global.min.js"
+  integrity="sha384-c+AnpcKY7MD12IFjPixecL0+zO7HE8+YgBZwMff76m4VlO8FSXWk/ixsY5oTpzYZ"
   crossorigin="anonymous"
   data-site="YOUR_SITE_KEY"
   data-endpoint="https://your-host/heuristics"
@@ -98,19 +98,15 @@ the liveness beacon but **not** stream interaction analytics:
 
 Omit `data-endpoint` entirely for a pure badge with no network of any kind.
 
-`RELEASE_VERSION` and `PUBLISHED_FILE_HASH` above are release-time slots, not
-usable values. Pin one concrete published version and its actual bytes; never
-use a floating version. From this repository, generate the complete real tag:
+Keep the version and the `integrity` hash together. The hash lets the browser
+refuse the file if it is ever not the one we published, and an address without a
+version would put every future release on your page unannounced. To move to
+another release, copy the tag from that release's README, or print it from this
+repository, which hashes the published file:
 
 ```sh
 node scripts/script-tag.mjs X.Y.Z
 ```
-
-Pass the fixed version you intend to deploy. The script fetches that published
-file and prints its SHA-384 integrity and `crossorigin="anonymous"`; it never
-hashes an unpublished local build. Download bounds can be configured with
-`PIXEL_TAG_TIMEOUT_MS` and `PIXEL_TAG_MAX_BYTES`. Fill the final version and
-integrity after release.
 
 The global build also exposes `window.FancyPixel.mountPixel(...)` for manual
 mounts.
@@ -166,7 +162,7 @@ const pixel = mountPixel({
 When mounted **with** an `endpoint` and `collect` left on (the default),
 fancy-pixel also starts the bundled
 [`@particle-academy/fancy-heuristics-js`](https://github.com/Particle-Academy/fancy-heuristics-js)
-collector (0.4, wire format v2). It records named events — `ui.view` on every
+collector (wire format v2). It records named events — `ui.view` on every
 page and single-page navigation (with the route and the page title as separate
 fields), `ui.activate` resolved to the clicked control's handles and accessible
 name, active time (`engage.time`), scroll milestones (`engage.scroll`) and
