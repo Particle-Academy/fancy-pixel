@@ -14,6 +14,10 @@ export type PixelMode = "placed" | "floating";
 
 /** Options accepted by {@link mountPixel}. */
 export interface MountPixelOptions {
+  /** Path privacy is enabled by default. A function replaces the rule; false disables it. */
+  redactPaths?: boolean | ((path: string) => string);
+  /** Exact paths or prefixes ending in `*` on which no request is sent. */
+  excludePaths?: readonly string[];
   /** Visual style. Default `"badge"`. */
   style?: PixelStyle;
   /** Placement mode. Default `"floating"`. */

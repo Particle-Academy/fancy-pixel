@@ -61,7 +61,9 @@ the verification beacon, and starts streaming interaction analytics:
 
 ```html
 <script
-  src="https://unpkg.com/@particle-academy/fancy-pixel/dist/fancy-pixel.global.min.js"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
+  integrity="sha384-PUBLISHED_FILE_HASH"
+  crossorigin="anonymous"
   data-style="badge"
   data-mode="floating"
   data-site="YOUR_SITE_KEY"
@@ -85,7 +87,9 @@ the liveness beacon but **not** stream interaction analytics:
 
 ```html
 <script
-  src="https://unpkg.com/@particle-academy/fancy-pixel/dist/fancy-pixel.global.min.js"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
+  integrity="sha384-PUBLISHED_FILE_HASH"
+  crossorigin="anonymous"
   data-site="YOUR_SITE_KEY"
   data-endpoint="https://your-host/heuristics"
   data-collect="false"
@@ -93,6 +97,20 @@ the liveness beacon but **not** stream interaction analytics:
 ```
 
 Omit `data-endpoint` entirely for a pure badge with no network of any kind.
+
+`RELEASE_VERSION` and `PUBLISHED_FILE_HASH` above are release-time slots, not
+usable values. Pin one concrete published version and its actual bytes; never
+use a floating version. From this repository, generate the complete real tag:
+
+```sh
+node scripts/script-tag.mjs X.Y.Z
+```
+
+Pass the fixed version you intend to deploy. The script fetches that published
+file and prints its SHA-384 integrity and `crossorigin="anonymous"`; it never
+hashes an unpublished local build. Download bounds can be configured with
+`PIXEL_TAG_TIMEOUT_MS` and `PIXEL_TAG_MAX_BYTES`. Fill the final version and
+integrity after release.
 
 The global build also exposes `window.FancyPixel.mountPixel(...)` for manual
 mounts.
@@ -164,6 +182,8 @@ v2 fields. `destroy()` stops the collector (flushing any buffered events).
 | `collectLevel` | `data-collect-level` | `"essential"`, `"analytics"` (default) or `"research"` (adds pointer samples). |
 | `track` | — | Per-signal override: `{ pageview, dwell, click, scroll, pointer, agent }`. |
 | `route` | — | `() => ({ name, pattern })` for the current location. |
+| `redactPaths` | `data-redact-paths="false"` | Defaults to `true`. A function replaces the path rule; `false` disables redaction. Applies to the beacon and bundled collector. |
+| `excludePaths` | `data-exclude-paths="/a/*, /b/*"` | Paths on which the badge remains visible but the pixel and collector send no requests. `*` matches the rest of the address; without it the path is exact. |
 | `labels` | `data-labels` | `"none"` records no accessible names. |
 
 - **Opt out** with `collect: false` (programmatic) or `data-collect="false"`
@@ -173,6 +193,26 @@ v2 fields. `destroy()` stops the collector (flushing any buffered events).
 - **One pixel per site key.** Mounting again with the same `siteKey` (a
   direct tag plus a tag manager, say) returns the existing pixel, applies the
   new `consent`, and logs one console warning.
+
+### Address privacy
+
+The default rule replaces secret-looking path segments with `:token` in pixel
+pings, every collector event and host route patterns. Referrer URLs also lose
+credentials, query and fragment. Raw path comparisons still distinguish two
+different token pages. A throwing custom rule drops the event or request and
+never falls back to the original address.
+
+Random codes made only of lower-case letters, or shorter than 12 characters,
+look like ordinary names unless a telling word comes before them. Use
+`excludePaths` for such addresses. Exclusions are case-sensitive and checked at
+every send after SPA navigation, including visibility pings and buffered retries.
+They remain effective with `redactPaths: false`. Use
+`Referrer-Policy: no-referrer` on sensitive pages, because browser Referer headers
+on script loads, links and beacons are separate from the JSON body. The rule
+does not inspect arbitrary titles or custom metadata.
+
+The script-tag browser file has no optional agent-bus import. The npm build
+keeps that optional integration.
 
 ### Command queue
 

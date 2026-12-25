@@ -27,6 +27,7 @@ export default defineConfig([
     entry: { "fancy-pixel.global.min": "src/global.ts" },
     format: ["iife"],
     globalName: "FancyPixel",
+    define: { __FANCY_HEURISTICS_AGENT_BUS__: "false" },
     minify: true,
     sourcemap: true,
     dts: false,

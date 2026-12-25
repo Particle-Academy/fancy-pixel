@@ -128,7 +128,7 @@ function mountNew(opts: MountPixelOptions): PixelHandle {
       visible,
       path: currentPath(),
       ts: Date.now(),
-    });
+    }, { redactPaths: opts.redactPaths, excludePaths: opts.excludePaths });
   }
 
   function dispatchShownOnce(): void {
@@ -188,6 +188,8 @@ function mountNew(opts: MountPixelOptions): PixelHandle {
       if (opts.track !== undefined) copts.track = opts.track;
       if (opts.route !== undefined) copts.route = opts.route;
       if (opts.labels !== undefined) copts.labels = opts.labels;
+      if (opts.redactPaths !== undefined) copts.redactPaths = opts.redactPaths;
+      if (opts.excludePaths !== undefined) copts.excludePaths = opts.excludePaths;
       collector = createPixelCollector(copts);
       collector.start();
     } catch {
@@ -204,6 +206,8 @@ function mountNew(opts: MountPixelOptions): PixelHandle {
     collect,
     href,
     target,
+    redactPaths: opts.redactPaths ?? true,
+    excludePaths: opts.excludePaths ?? [],
   };
 
   const handle: PixelHandle = {

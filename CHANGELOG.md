@@ -14,6 +14,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+
+- Redact addresses in liveness pings and the bundled collector by default.
+  Forward replacement/opt-out and exclusion options, including script-tag
+  attributes. Excluded pages keep the badge and send no requests; policy errors
+  send no raw fallback. Remove the optional agent-bus import from the standalone
+  browser file while retaining the npm integration. Add a published-file integrity
+  tag generator and document path-policy limits and page referrer policy.
+
 ## [0.6.0] - 2026-12-22
 
 ### Changed

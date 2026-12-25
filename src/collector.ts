@@ -16,6 +16,8 @@ import type { PixelCollectLevel, PixelCollector, PixelConsent, PixelRoute, Pixel
 
 /** Options forwarded to the underlying collector. */
 export interface PixelCollectorOptions {
+  redactPaths?: boolean | ((path: string) => string);
+  excludePaths?: readonly string[];
   siteKey: string;
   endpoint: string;
   consent?: PixelConsent;
@@ -35,6 +37,8 @@ const real: CollectorFactory = (opts) => {
   if (opts.track !== undefined) o.track = opts.track;
   if (opts.route !== undefined) o.route = opts.route;
   if (opts.labels !== undefined) o.labels = opts.labels;
+  if (opts.redactPaths !== undefined) o.redactPaths = opts.redactPaths;
+  if (opts.excludePaths !== undefined) o.excludePaths = opts.excludePaths;
   return realCreateCollector(o);
 };
 

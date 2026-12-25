@@ -1,4 +1,5 @@
-import type { PixelBeaconPayload } from "./types.js";
+import type { MountPixelOptions, PixelBeaconPayload } from "./types.js";
+import { isPathExcluded, redactPath } from "@particle-academy/fancy-heuristics-js";
 
 /**
  * Drop every trailing `/` from an endpoint.
@@ -29,13 +30,27 @@ export function trimTrailingSlashes(endpoint: string): string {
 export function sendPixelBeacon(
   endpoint: string,
   payload: PixelBeaconPayload,
+  options: Pick<MountPixelOptions, "redactPaths" | "excludePaths"> = {},
 ): boolean {
   if (!endpoint) return false;
+  const excluded = (): boolean => isPathExcluded(payload.path, options.excludePaths)
+    || (typeof location !== "undefined" && isPathExcluded(location.pathname, options.excludePaths));
+  let body: string;
+  try {
+    if (excluded()) return false;
+    const rule = typeof options.redactPaths === "function" ? options.redactPaths : options.redactPaths === false ? (p: string) => p : redactPath;
+    const path = rule(payload.path);
+    if (typeof path !== "string" || excluded()) return false;
+    body = JSON.stringify({ ...payload, path });
+  } catch {
+    // A policy failure never falls back to the unredacted address.
+    return false;
+  }
 
   const url = trimTrailingSlashes(endpoint) + "/pixel";
-  const body = JSON.stringify(payload);
 
   try {
+    if (excluded()) return false;
     if (
       typeof navigator !== "undefined" &&
       typeof navigator.sendBeacon === "function"
@@ -50,6 +65,7 @@ export function sendPixelBeacon(
   }
 
   try {
+    if (excluded()) return false;
     if (typeof fetch === "function") {
       void fetch(url, {
         method: "POST",

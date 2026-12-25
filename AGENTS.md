@@ -14,7 +14,9 @@ Or, with no build step, one script tag that loads and auto-mounts:
 
 ```html
 <script
-  src="https://unpkg.com/@particle-academy/fancy-pixel/dist/fancy-pixel.global.min.js"
+  src="https://cdn.jsdelivr.net/npm/@particle-academy/fancy-pixel@RELEASE_VERSION/dist/fancy-pixel.global.min.js"
+  integrity="sha384-PUBLISHED_FILE_HASH"
+  crossorigin="anonymous"
   data-style="badge"
   data-mode="floating"
   data-site="YOUR_SITE_KEY"
@@ -36,7 +38,7 @@ then `install-instructions` / `get-component`.
 ## API essentials
 
 - **`mountPixel({ style, mode, target?, siteKey, endpoint?, collect?, consent?,
-  collectLevel?, track?, route?, labels?, href? })`** returns a handle with
+  collectLevel?, track?, route?, labels?, href?, redactPaths?, excludePaths? })`** returns a handle with
   `host`, `visible`, `collector`, `setConsent()`, `destroy()`.
 - `style`: `badge` | `mark` | `beacon`; `mode`: `placed` (at `target`) |
   `floating`.
@@ -57,6 +59,26 @@ then `install-instructions` / `get-component`.
   change.
 
 ## Traps
+
+- **Use a pinned embed.** The tag above has release-time slots. After publishing,
+  run `node scripts/script-tag.mjs X.Y.Z` from the repository with the exact
+  published version; use the printed tag, which hashes published bytes. Do not
+  substitute a local-build hash or use a floating CDN URL.
+- **Address redaction defaults on.** `redactPaths: true` covers the pixel ping,
+  every collector event path, route patterns and referrer addresses. A function
+  replaces the path rule; `false` disables it. A throwing rule sends no raw
+  fallback. Referrers lose query, fragment and credentials with redaction on.
+- **Exclude sensitive pages.** `excludePaths: ["/reset-password/*"]` keeps the
+  badge but sends no pixel/collector requests, checked at every send after SPA
+  navigation. Script forms are `data-redact-paths="false"` and
+  `data-exclude-paths="/a/*, /b/*"`. Without `*`, an exclusion is exact and
+  case-sensitive. Exclusions still apply when redaction is disabled.
+- Random codes made only of lower-case letters, or shorter than 12 characters,
+  look like ordinary names unless a telling word comes before them. Use
+  `excludePaths` for such addresses. Recommend `Referrer-Policy: no-referrer` on
+  sensitive pages: browser headers are separate from redacted JSON bodies.
+- **Browser embeds are standalone.** The browser file has no optional agent-bus
+  import; npm retains that optional integration.
 
 - **Consent is denied by default.** Without `consent` granted (or
   `data-consent="granted"`), only the badge and the liveness beacon run. Grant it

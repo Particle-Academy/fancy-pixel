@@ -64,6 +64,8 @@ function readScriptConfig(): MountPixelOptions | null {
     out.collectLevel = ds.collectLevel;
   }
   if (ds.labels === "none" || ds.labels === "control") out.labels = ds.labels;
+  if (ds.redactPaths === "false") out.redactPaths = false;
+  if (ds.excludePaths !== undefined) out.excludePaths = ds.excludePaths.split(",").map((path) => path.trim()).filter(Boolean);
 
   return out;
 }
