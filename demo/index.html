@@ -96,17 +96,22 @@
     <script type="module">
       // --- Mock the beacon transport so the round-trip is demonstrable offline.
       const log = document.getElementById("log");
-      function logBeacon(via, url, body) {
+      // Text nodes only: what is logged is data and is never read as markup.
+      function logRow(label, color, text) {
         const row = document.createElement("div");
         row.className = "row";
+        const b = document.createElement("b");
+        b.style.color = color;
+        b.textContent = label;
+        row.append(b, " " + text);
+        log.prepend(row);
+      }
+      function logBeacon(via, url, body) {
         let data;
         try { data = JSON.parse(body); } catch { data = body; }
         const kind = url.endsWith("/collect") ? "collect" : "pixel";
         const accent = kind === "collect" ? "#a78bfa" : "#22d3ee";
-        row.innerHTML =
-          `<b style="color:${accent}">${via}·${kind}</b> → ${url} ` +
-          `<span style="color:#9a9ab0">${JSON.stringify(data)}</span>`;
-        log.prepend(row);
+        logRow(`${via}·${kind}`, accent, `→ ${url} ${JSON.stringify(data)}`);
       }
 
       const isOurEndpoint = (url) =>
@@ -134,12 +139,9 @@
       };
 
       document.addEventListener("fancy-pixel:shown", (e) => {
-        const row = document.createElement("div");
-        row.className = "row";
-        row.innerHTML = `<b style="color:#a78bfa">fancy-pixel:shown</b> ${JSON.stringify(
+        logRow("fancy-pixel:shown", "#a78bfa", JSON.stringify(
           { style: e.detail.style, mode: e.detail.mode, siteKey: e.detail.siteKey },
-        )}`;
-        log.prepend(row);
+        ));
       });
 
       // --- Mount all combinations from the built ESM bundle.
