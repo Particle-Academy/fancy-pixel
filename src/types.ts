@@ -14,6 +14,10 @@ export type PixelMode = "placed" | "floating";
 
 /** Options accepted by {@link mountPixel}. */
 export interface MountPixelOptions {
+  /** Redact addresses by default; false opts out, a function replaces the rule. */
+  redactPaths?: boolean | ((path: string) => string);
+  /** Pages matching these paths send nothing; * matches the remaining address. */
+  excludePaths?: readonly string[];
   /** Visual style. Default `"badge"`. */
   style?: PixelStyle;
   /** Placement mode. Default `"floating"`. */

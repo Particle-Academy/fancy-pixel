@@ -76,7 +76,7 @@ export function mountPixel(opts: MountPixelOptions = {}): PixelHandle {
       visible,
       path: currentPath(),
       ts: Date.now(),
-    });
+    }, opts);
   }
 
   function dispatchShownOnce(): void {
@@ -130,7 +130,7 @@ export function mountPixel(opts: MountPixelOptions = {}): PixelHandle {
   let collector: PixelCollector | null = null;
   if (endpoint && collect) {
     try {
-      collector = createPixelCollector({ siteKey, endpoint });
+      collector = createPixelCollector({ siteKey, endpoint, redactPaths: opts.redactPaths, excludePaths: opts.excludePaths });
       collector.start();
     } catch {
       // A collector failure must never break the host page or the badge.
@@ -146,6 +146,8 @@ export function mountPixel(opts: MountPixelOptions = {}): PixelHandle {
     collect,
     href,
     target,
+    redactPaths: opts.redactPaths ?? true,
+    excludePaths: opts.excludePaths ?? [],
   };
 
   return {

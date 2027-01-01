@@ -16,6 +16,8 @@ import type { PixelCollector } from "./types.js";
 
 /** Options forwarded to the underlying collector. */
 export interface PixelCollectorOptions {
+  redactPaths?: boolean | ((path: string) => string);
+  excludePaths?: readonly string[];
   siteKey: string;
   endpoint: string;
 }
@@ -23,8 +25,11 @@ export interface PixelCollectorOptions {
 /** The collector factory signature fancy-pixel relies on. */
 export type CollectorFactory = (opts: PixelCollectorOptions) => PixelCollector;
 
-let factory: CollectorFactory = (opts) =>
-  realCreateCollector({ siteKey: opts.siteKey, endpoint: opts.endpoint });
+const real: CollectorFactory = (opts) =>
+  realCreateCollector({ siteKey: opts.siteKey, endpoint: opts.endpoint,
+    redactPaths: opts.redactPaths, excludePaths: opts.excludePaths });
+
+let factory: CollectorFactory = real;
 
 /**
  * Create (but do not start) an interaction collector for the given site/endpoint.
@@ -40,6 +45,5 @@ export function createPixelCollector(opts: PixelCollectorOptions): PixelCollecto
  * Not part of the supported public API — for tests and embedding hosts only.
  */
 export function __setCollectorFactory(next: CollectorFactory | null): void {
-  factory = next ?? ((opts) =>
-    realCreateCollector({ siteKey: opts.siteKey, endpoint: opts.endpoint }));
+  factory = next ?? real;
 }

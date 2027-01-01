@@ -14,6 +14,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## 0.2.3 — 2027-01-01
+
+### Security
+
+- Addresses are redacted before the pixel ping or collected events leave the
+  browser; referrers lose credentials, queries and fragments. A failing custom
+  redactor sends nothing. `redactPaths` and `excludePaths` apply to both paths,
+  including later visibility pings after navigation.
+  **Consumer action:** upgrade, expire still-valid secret links collected
+  earlier, and use `excludePaths` for codes the rule cannot recognize.
+  Lower-case random codes and short codes without a telling word can be missed.
+- Endpoint slash trimming now takes linear time; its output is unchanged.
+- The bundled collector stays on `>=0.2.2 <0.3.0` to keep this maintenance line's
+  consent and wire defaults. An app already using newer fancy-heuristics-js
+  should move to the current fancy-pixel instead.
+
+
 ## [0.2.2] — 2026-07-28
 
 ### Fixed

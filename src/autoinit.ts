@@ -36,6 +36,8 @@ function readScriptConfig(): MountPixelOptions | null {
     ds.site === undefined &&
     ds.endpoint === undefined &&
     ds.collect === undefined &&
+    ds.redactPaths === undefined &&
+    ds.excludePaths === undefined &&
     ds.fancyPixel === undefined
   ) {
     return null;
@@ -51,6 +53,8 @@ function readScriptConfig(): MountPixelOptions | null {
     siteKey: ds.site,
     endpoint: ds.endpoint,
     collect,
+    redactPaths: ds.redactPaths === "false" ? false : undefined,
+    excludePaths: ds.excludePaths === undefined ? undefined : ds.excludePaths.split(",").map((path) => path.trim()).filter(Boolean),
     target: ds.target ?? null,
     href: ds.href,
   };

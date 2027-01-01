@@ -1,4 +1,22 @@
-import type { PixelBeaconPayload } from "./types.js";
+import type { MountPixelOptions, PixelBeaconPayload } from "./types.js";
+import { isPathExcluded, redactPath } from "@particle-academy/fancy-heuristics-js";
+
+/**
+ * Drop every trailing `/` from an endpoint.
+ *
+ * Trimmed by index rather than with a trailing-slash regex. A regex of the
+ * form "one or more slashes, then end of string" is retried from every
+ * position, so a long run of slashes that does not end the string costs
+ * quadratic time on the page's main thread. The endpoint is host input, so it
+ * is not automatically trustworthy. This loop is linear and needs no regex
+ * engine. It matches `joinCollect` in fancy-heuristics-js.
+ */
+export function trimTrailingSlashes(endpoint: string): string {
+  const SLASH = 47; // '/'
+  let end = endpoint.length;
+  while (end > 0 && endpoint.charCodeAt(end - 1) === SLASH) end--;
+  return endpoint.slice(0, end);
+}
 
 /**
  * Send a pixel liveness/visibility beacon to `${endpoint}/pixel`.
@@ -12,13 +30,27 @@ import type { PixelBeaconPayload } from "./types.js";
 export function sendPixelBeacon(
   endpoint: string,
   payload: PixelBeaconPayload,
+  options: Pick<MountPixelOptions, "redactPaths" | "excludePaths"> = {},
 ): boolean {
   if (!endpoint) return false;
+  const excluded = (): boolean => isPathExcluded(payload.path, options.excludePaths)
+    || (typeof location !== "undefined" && isPathExcluded(location.pathname, options.excludePaths));
+  let body: string;
+  try {
+    if (excluded()) return false;
+    const rule = typeof options.redactPaths === "function" ? options.redactPaths : options.redactPaths === false ? (p: string) => p : redactPath;
+    const path = rule(payload.path);
+    if (typeof path !== "string" || excluded()) return false;
+    body = JSON.stringify({ ...payload, path });
+  } catch {
+    // A policy failure never falls back to the unredacted address.
+    return false;
+  }
 
-  const url = endpoint.replace(/\/+$/, "") + "/pixel";
-  const body = JSON.stringify(payload);
+  const url = trimTrailingSlashes(endpoint) + "/pixel";
 
   try {
+    if (excluded()) return false;
     if (
       typeof navigator !== "undefined" &&
       typeof navigator.sendBeacon === "function"
@@ -33,6 +65,7 @@ export function sendPixelBeacon(
   }
 
   try {
+    if (excluded()) return false;
     if (typeof fetch === "function") {
       void fetch(url, {
         method: "POST",

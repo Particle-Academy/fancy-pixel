@@ -1,5 +1,18 @@
 # @particle-academy/fancy-pixel
 
+Addresses are redacted by default before the ping or collected events are sent.
+Use `redactPaths: false` to disable this, or a function to replace the path rule.
+`excludePaths: ['/private/*']` sends nothing on those pages while keeping the
+badge. Script forms are `data-redact-paths="false"` and
+`data-exclude-paths="/private/*, /another/*"`. Exclusions are rechecked after
+navigation, and a failing policy never falls back to the raw address.
+
+Short codes and lower-case random codes without a telling word may be missed;
+exclude such pages and set `Referrer-Policy: no-referrer`. Expire valid secret
+links collected by earlier versions. This maintenance line bundles collector
+0.2.x to keep its existing consent and wire defaults; apps using a newer
+collector should move to current fancy-pixel.
+
 [![Fancified](art/fancified.svg)](https://particle.academy)
 
 **All-in-one Fancy UI embed.** A single `<script>` renders the verification
